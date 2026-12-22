@@ -19,7 +19,7 @@
 - Design direction: consistent 16:9 (1920×1080) theme, header band, footer QA badge, zero truncated titles/labels
 - Publishing: no Fabric publish
 - Tooling: `powerbi-report-author` CLI (`@microsoft/powerbi-report-authoring-cli`) + Desktop Bridge CLI (`@microsoft/powerbi-desktop-bridge-cli`) — **install only after user confirms**
-- Model edit permissions: do not change relationships, lineageTags, or measures unless a real bug is confirmed (see Decision D1)
+- Model edit permissions: originally "do not change relationships, lineageTags, or measures unless a real bug is confirmed" (see Decision D1). Lifted 2026-12-22: the owner allows model changes, provided the totals still reconcile at $0.00 afterwards.
 - Accessibility: WCAG AA text contrast, alt text on every data visual, color never the sole encoding
 - Data caveats: 100% synthetic data; date range 2025-01-01 → 2026-12-31
 

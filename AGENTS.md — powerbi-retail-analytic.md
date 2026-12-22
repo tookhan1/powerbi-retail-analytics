@@ -9,7 +9,8 @@
 2. **Save -> Close/Reload discipline:** Never edit `.tmdl` or `.pbir` files while Power BI Desktop has unsaved changes. Always keep `Auto date/time` turned OFF so hidden `LocalDateTable_*` objects don't break TMDL edits.
 3. **Preserve IDs & barcodes as text:** Store Product SKUs, Store IDs, and 12-digit UPC barcodes as text strings (`str` in Python, `type text` in Power Query M) so leading zeros are never stripped.
 4. **Immutable raw data & reconciliation:** Keep `raw_data/` separate from scripts and docs. Always log exact row counts and total Revenue / Gross Profit in Python/SQL so Power BI card totals can be reconciled to `$0.00` delta.
-5. **Short Windows paths & Git exclusions:** Keep folder/file names concise (under Windows' 260-char path limit). Exclude `**/.pbi/localSettings.json`, `**/.pbi/cache.abf`, `*.pbix`, `.venv/`, `.env`, and `~$*` in `.gitignore`.
+5. **Model edits allowed, reconciliation required:** You may change TMDL tables, relationships, lineageTags, measures and data sources. After any model change, refresh and confirm NetRevenue $195,895.61, GrossProfit $109,888.92, 10,180 rows and a $0.00 Reconciliation Delta.
+6. **Short Windows paths & Git exclusions:** Keep folder/file names concise (under Windows' 260-char path limit). Exclude `**/.pbi/localSettings.json`, `**/.pbi/cache.abf`, `*.pbix`, `.venv/`, `.env`, and `~$*` in `.gitignore`.
 
 ## 3. Teaching Protocol ("Teacher Mode")
 Every time you write/modify Python, Power Query (`M`), DAX, or TMDL code, end with:
