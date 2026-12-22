@@ -1,0 +1,9 @@
+expression RawDataFolder =
+		let
+		    Source = "https://raw.githubusercontent.com/tookhan1/powerbi-retail-analytics/main/raw_data" meta [IsParameterQuery = true, IsParameterQueryRequired = false, Type = type text]
+		in
+		    Source
+	lineageTag: 97f73163-0627-42e6-8bfe-c76574f5b7a4
+
+	annotation PBI_ResultType = Text
+

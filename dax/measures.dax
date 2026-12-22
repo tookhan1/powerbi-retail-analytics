@@ -1,0 +1,202 @@
+// ============================================================================
+// powerbi-retail-analytics — DAX Measure Library
+// Table recommendation: Dedicated `_Measures` measure table
+// Baseline source: docs/reconciliation_baseline.md
+// ============================================================================
+
+
+// ----------------------------------------------------------------------------
+// Display Folder: 01 - Core KPIs
+// ----------------------------------------------------------------------------
+
+// Format: $#,##0.00
+Total Revenue =
+SUM ( fact_sales[NetRevenue] )
+
+// Format: #,##0
+Total Units =
+SUM ( fact_sales[Units] )
+
+// Format: $#,##0.00
+Total COGS =
+SUM ( fact_sales[COGS] )
+
+// Format: $#,##0.00
+Total Gross Profit =
+SUM ( fact_sales[GrossProfit] )
+
+// Format: 0.00%
+// Always use DIVIDE() instead of "/" to safely return BLANK() when Revenue is zero/blank
+Gross Margin % =
+DIVIDE ( [Total Gross Profit], [Total Revenue] )
+
+// Format: #,##0
+Order Count =
+DISTINCTCOUNT ( fact_sales[OrderID] )
+
+// Format: $#,##0.00
+Average Order Value (AOV) =
+DIVIDE ( [Total Revenue], [Order Count] )
+
+
+// ----------------------------------------------------------------------------
+// Display Folder: 02 - Iterators & Lookup
+// ----------------------------------------------------------------------------
+
+// Format: $#,##0.00
+// Iterator (SUMX) vs. plain Aggregator (SUM/AVERAGE):
+// Multiplies Units * UnitPrice row-by-row BEFORE summing, then divides by Total Units.
+// Using AVERAGE(fact_sales[UnitPrice]) would weight a 1-unit order equally to an 8-unit order.
+// Using SUM(Units) * SUM(UnitPrice) would multiply totals together (nonsense cross-product).
+Weighted Avg Unit Price =
+DIVIDE (
+    SUMX ( fact_sales, fact_sales[Units] * fact_sales[UnitPrice] ),
+    [Total Units]
+)
+
+// Format: $#,##0.00
+// RELATED() demo: Traverses the many-to-one relationship from fact_sales to dim_product
+// inside AVERAGEX's row context to fetch each SKU's StandardUnitCost per transaction.
+Avg Product Standard Cost =
+AVERAGEX (
+    fact_sales,
+    RELATED ( dim_product[StandardUnitCost] )
+)
+
+
+// ----------------------------------------------------------------------------
+// Display Folder: 03 - Time Intelligence
+// ----------------------------------------------------------------------------
+
+// Format: $#,##0.00
+// Requires dim_date marked as Date Table with Auto date/time turned OFF
+Revenue PY =
+CALCULATE (
+    [Total Revenue],
+    SAMEPERIODLASTYEAR ( dim_date[Date] )
+)
+
+// Format: $#,##0.00
+// Guards against showing misleading full-year YoY variance in 2025 (no 2024 data exists)
+// HASONEVALUE guard: with no Year selected, SAMEPERIODLASTYEAR over 2025-2026 returns only 2025,
+// which would compare 2 years against 1 (+110.0%). Blank until a single Year is in context.
+Revenue YoY $ =
+VAR _CurrentRevenue = [Total Revenue]
+VAR _PriorRevenue = [Revenue PY]
+RETURN
+    IF (
+        HASONEVALUE ( dim_date[Year] )
+            && NOT ISBLANK ( _PriorRevenue ),
+        _CurrentRevenue - _PriorRevenue
+    )
+
+// Format: +0.0%;-0.0%;0.0%
+Revenue YoY % =
+DIVIDE ( [Revenue YoY $], [Revenue PY] )
+
+// Format: $#,##0.00
+// Trailing 30-day average daily revenue using contiguous dim_date[Date]
+// Iterates VALUES(dim_date[Date]) so days with zero sales for a filtered SKU/store
+// still count in the 30-day denominator rather than inflating the daily average.
+Revenue 30D Moving Avg =
+VAR _MaxDate = MAX ( dim_date[Date] )
+VAR _Window30D =
+    DATESINPERIOD ( dim_date[Date], _MaxDate, -30, DAY )
+RETURN
+    CALCULATE (
+        AVERAGEX (
+            VALUES ( dim_date[Date] ),
+            [Total Revenue]
+        ),
+        _Window30D
+    )
+
+// Format: $#,##0.00
+YTD Revenue =
+TOTALYTD ( [Total Revenue], dim_date[Date] )
+
+
+// ----------------------------------------------------------------------------
+// Display Folder: 04 - Promo Diagnostics
+// ----------------------------------------------------------------------------
+
+// Format: $#,##0.00
+Promo Revenue =
+CALCULATE (
+    [Total Revenue],
+    fact_sales[PromoFlag] = TRUE ()
+)
+
+// Format: $#,##0.00
+Non-Promo Revenue =
+CALCULATE (
+    [Total Revenue],
+    fact_sales[PromoFlag] = FALSE ()
+)
+
+// Format: 0.0%
+Promo Revenue Share % =
+DIVIDE ( [Promo Revenue], [Total Revenue] )
+
+// Format: 0.00
+Promo Avg Units per Order =
+CALCULATE (
+    DIVIDE ( [Total Units], [Order Count] ),
+    fact_sales[PromoFlag] = TRUE ()
+)
+
+// Format: 0.00
+Non-Promo Avg Units per Order =
+CALCULATE (
+    DIVIDE ( [Total Units], [Order Count] ),
+    fact_sales[PromoFlag] = FALSE ()
+)
+
+// Format: +0.0%;-0.0%;0.0%
+Promo Unit Lift % =
+DIVIDE (
+    [Promo Avg Units per Order] - [Non-Promo Avg Units per Order],
+    [Non-Promo Avg Units per Order]
+)
+
+
+// ----------------------------------------------------------------------------
+// Display Folder: 05 - Audit & Reconciliation
+// ----------------------------------------------------------------------------
+
+// Format: $#,##0.00;($#,##0.00);$0.00
+// Target: $0.00 (ignores active page slicers via ALL(fact_sales))
+// Baseline NetRevenue from docs/reconciliation_baseline.md = 195895.61
+Reconciliation Delta =
+VAR _ExpectedNetRevenue = 195895.61
+VAR _LoadedNetRevenue =
+    CALCULATE (
+        [Total Revenue],
+        ALL ( fact_sales )
+    )
+RETURN
+    _LoadedNetRevenue - _ExpectedNetRevenue
+
+// Format: $#,##0.00;($#,##0.00);$0.00
+// Target: $0.00 (Baseline GrossProfit = 109888.92)
+Reconciliation Delta (Gross Profit) =
+VAR _ExpectedGrossProfit = 109888.92
+VAR _LoadedGrossProfit =
+    CALCULATE (
+        [Total Gross Profit],
+        ALL ( fact_sales )
+    )
+RETURN
+    _LoadedGrossProfit - _ExpectedGrossProfit
+
+// Format: #,##0;(#,##0);0
+// Target: 0 (Baseline Cleaned Row Count = 10180)
+Reconciliation Delta (Rows) =
+VAR _ExpectedRows = 10180
+VAR _LoadedRows =
+    CALCULATE (
+        COUNTROWS ( fact_sales ),
+        ALL ( fact_sales )
+    )
+RETURN
+    _LoadedRows - _ExpectedRows

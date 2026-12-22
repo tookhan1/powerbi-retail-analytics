@@ -1,0 +1,13 @@
+StoreID,StoreName,Region,ProvinceOrState,City,StoreFormat,SquareFeet
+S001,Toronto Harbourfront Flagship,East,Ontario,Toronto,Flagship,18500
+S002,Montreal Sainte-Catherine,East  ,Quebec,Montreal,Flagship,16200
+S003,Ottawa Rideau Market,East,Ontario,Ottawa,Supermarket,12400
+S004,Halifax Waterfront Outlet,East,Nova Scotia,Halifax, Outlet ,9800
+S005,Chicago Loop Flagship,Central,Illinois,Chicago,Flagship,19200
+S006,Minneapolis North Loop,Central  ,Minnesota,Minneapolis,Supermarket,13100
+S007,Winnipeg Forks Market,Central,Manitoba,Winnipeg,Supermarket,11600
+S008,Detroit Riverfront Outlet,Central,Michigan,Detroit, Outlet ,10200
+S009,Vancouver Robson Flagship,West,British Columbia,Vancouver,Flagship,17800
+S010,Calgary Chinook Market,West,Alberta,Calgary,Supermarket,13900
+S011,Seattle Pike Place,West  ,Washington,Seattle,Supermarket,14200
+S012,Portland Burnside Outlet,West,Oregon,Portland,Outlet,9400

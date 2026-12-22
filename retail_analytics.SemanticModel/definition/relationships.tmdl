@@ -1,0 +1,12 @@
+relationship AutoDetected_af88160e-f122-4271-b35a-4b251cd92a67
+	fromColumn: fact_sales.StoreID
+	toColumn: dim_store.StoreID
+
+relationship AutoDetected_fb8627d5-16bf-43f9-b5e8-9252e2080689
+	fromColumn: fact_sales.ProductID
+	toColumn: dim_product.ProductID
+
+relationship c4a7e3b1-9d24-4f8a-8c1e-5b6d7e8f9012
+	fromColumn: fact_sales.Date
+	toColumn: dim_date.Date
+

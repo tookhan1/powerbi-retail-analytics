@@ -1,0 +1,114 @@
+table dim_store
+	lineageTag: 722011b4-3933-41e5-8d2b-73bef9209b3a
+
+	column StoreID
+		dataType: string
+		lineageTag: f0eadcb1-f50e-4ebf-9e74-3f8b9e579fcb
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreName
+		dataType: string
+		lineageTag: 47f981d5-9374-45f4-a437-e2040785ce0c
+		summarizeBy: none
+		sourceColumn: StoreName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: b2efbad8-adeb-48c9-9097-71b5479bcae6
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProvinceOrState
+		dataType: string
+		lineageTag: 310eca08-7891-4537-8cf1-369fc9acc7ba
+		summarizeBy: none
+		sourceColumn: ProvinceOrState
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 3ee9cef4-0756-4ddf-a521-863d8337e3b7
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreFormat
+		dataType: string
+		lineageTag: 6d3bb24d-bc47-468b-a7c2-40f4869ebd9b
+		summarizeBy: none
+		sourceColumn: StoreFormat
+
+		annotation SummarizationSetBy = Automatic
+
+	column SquareFeet
+		dataType: int64
+		formatString: 0
+		lineageTag: cf84f687-de4d-482a-b5bb-5f9e7e8c4a88
+		summarizeBy: none
+		sourceColumn: SquareFeet
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_store = m
+		mode: import
+		source =
+				// dim_store.pq
+				// Paste into Power BI Desktop > Power Query Editor > New Blank Query > Advanced Editor.
+				// Prerequisite: a Text Parameter named `RawDataFolder`: a web address (default: this repo's raw_data on GitHub)
+				// or a local folder (e.g., C:\projects\pbi-retail\raw_data).
+				
+				let
+				    // Read from GitHub when RawDataFolder is a web address, else from a local folder (trailing slash optional)
+				    IsWeb = Text.StartsWith(RawDataFolder, "http"),
+				    FileBytes = if IsWeb
+				        then Web.Contents(Text.TrimEnd(RawDataFolder, "/") & "/dim_store.csv")
+				        else File.Contents(Text.TrimEnd(RawDataFolder, "\") & "\dim_store.csv"),
+				    Source = Csv.Document(
+				        FileBytes,
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        PromotedHeaders,
+				        {
+				            {"StoreID", type text},
+				            {"StoreName", type text},
+				            {"Region", type text},
+				            {"ProvinceOrState", type text},
+				            {"City", type text},
+				            {"StoreFormat", type text},
+				            {"SquareFeet", Int64.Type}
+				        },
+				        "en-US"
+				    ),
+				
+				    // Trim whitespace quirks on Region, StoreFormat, and other text attributes
+				    CleanedText = Table.TransformColumns(
+				        TypedColumns,
+				        {
+				            {"StoreID", each Text.Trim(_), type text},
+				            {"StoreName", each Text.Trim(_), type text},
+				            {"Region", each Text.Trim(_), type text},
+				            {"ProvinceOrState", each Text.Trim(_), type text},
+				            {"City", each Text.Trim(_), type text},
+				            {"StoreFormat", each Text.Trim(_), type text}
+				        }
+				    ),
+				
+				    // Guarantee dimension key uniqueness (1-side of star schema)
+				    DistinctStores = Table.Distinct(CleanedText, {"StoreID"})
+				in
+				    DistinctStores
+
+	annotation PBI_ResultType = Table
+

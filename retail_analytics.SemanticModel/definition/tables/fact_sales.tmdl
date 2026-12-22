@@ -1,0 +1,209 @@
+table fact_sales
+	lineageTag: f0c52685-ee85-408b-9ca4-adb2b8b170cf
+
+	column OrderID
+		dataType: string
+		lineageTag: 1b10d196-24b2-4704-9d71-11546ff9e118
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 1a4035f1-88ab-42d1-9bb7-40b3f2fce4c0
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StoreID
+		dataType: string
+		isHidden
+		lineageTag: 164335a8-cf1b-457d-8145-8f7480d3dcdb
+		summarizeBy: none
+		sourceColumn: StoreID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		isHidden
+		lineageTag: 0523c9da-365f-4767-8464-395a53773674
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: 60600c5a-46b5-477d-a897-a21cc041c28f
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Units
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c8eb6cc-9f7c-4574-9452-d37ca1dea7f5
+		summarizeBy: sum
+		sourceColumn: Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: decimal
+		formatString: \$#,0.###############;-\$#,0.###############;\$#,0.###############
+		lineageTag: 111d7d1f-5bf9-4599-b4d7-e542dc25a2fe
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-CA"}
+
+	column UnitCost
+		dataType: decimal
+		formatString: \$#,0.###############;-\$#,0.###############;\$#,0.###############
+		lineageTag: 86c0d680-e13b-483e-a314-bc5b2dcbbb8d
+		summarizeBy: sum
+		sourceColumn: UnitCost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-CA"}
+
+	column DiscountPct
+		dataType: double
+		lineageTag: 501eced9-26f4-4c44-892a-c920acee0561
+		summarizeBy: sum
+		sourceColumn: DiscountPct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PromoFlag
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9234d10e-0603-422b-b5f4-27dcbd752c69
+		summarizeBy: none
+		sourceColumn: PromoFlag
+
+		annotation SummarizationSetBy = Automatic
+
+	column GrossRevenue
+		dataType: decimal
+		formatString: \$#,0.###############;-\$#,0.###############;\$#,0.###############
+		lineageTag: fc97e69e-db65-4aa7-99a8-63e8a00b69fe
+		summarizeBy: sum
+		sourceColumn: GrossRevenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-CA"}
+
+	column NetRevenue
+		dataType: decimal
+		formatString: \$#,0.###############;-\$#,0.###############;\$#,0.###############
+		lineageTag: ec3dee41-ad97-4c37-8939-6cf6d1a3b0a8
+		summarizeBy: sum
+		sourceColumn: NetRevenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-CA"}
+
+	column COGS
+		dataType: decimal
+		formatString: \$#,0.###############;-\$#,0.###############;\$#,0.###############
+		lineageTag: 5971faf7-ac72-45bc-8285-0f57f23a1f23
+		summarizeBy: sum
+		sourceColumn: COGS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-CA"}
+
+	column GrossProfit
+		dataType: decimal
+		formatString: \$#,0.###############;-\$#,0.###############;\$#,0.###############
+		lineageTag: 26a337d8-8552-4606-8e1d-a3b3c6acec83
+		summarizeBy: sum
+		sourceColumn: GrossProfit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-CA"}
+
+	partition fact_sales = m
+		mode: import
+		source =
+				// fact_sales.pq
+				// Paste into Power BI Desktop > Power Query Editor > New Blank Query > Advanced Editor.
+				// Prerequisite: a Text Parameter named `RawDataFolder`: a web address (default: this repo's raw_data on GitHub)
+				// or a local folder (e.g., C:\projects\pbi-retail\raw_data).
+				
+				let
+				    // Read from GitHub when RawDataFolder is a web address, else from a local folder (trailing slash optional)
+				    IsWeb = Text.StartsWith(RawDataFolder, "http"),
+				    FileBytes = if IsWeb
+				        then Web.Contents(Text.TrimEnd(RawDataFolder, "/") & "/fact_sales.csv")
+				        else File.Contents(Text.TrimEnd(RawDataFolder, "\") & "\fact_sales.csv"),
+				    Source = Csv.Document(
+				        FileBytes,
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				
+				    // Enforce explicit types with en-US culture BEFORE any auto-detection strips IDs or misparses dates
+				    TypedColumns = Table.TransformColumnTypes(
+				        PromotedHeaders,
+				        {
+				            {"OrderID", type text},
+				            {"Date", type date},
+				            {"StoreID", type text},
+				            {"ProductID", type text},
+				            {"Channel", type text},
+				            {"Units", Int64.Type},
+				            {"UnitPrice", Currency.Type},
+				            {"UnitCost", Currency.Type},
+				            {"DiscountPct", type number},
+				            {"PromoFlag", type logical},
+				            {"GrossRevenue", Currency.Type},
+				            {"NetRevenue", Currency.Type},
+				            {"COGS", Currency.Type},
+				            {"GrossProfit", Currency.Type}
+				        },
+				        "en-US"
+				    ),
+				
+				    // Trim IDs and normalize Channel casing + whitespace (fixes raw quirks like "online ", "FLAGSHIP", " SuperMarket")
+				    CleanedText = Table.TransformColumns(
+				        TypedColumns,
+				        {
+				            {"OrderID", each Text.Trim(_), type text},
+				            {"StoreID", each Text.Trim(_), type text},
+				            {"ProductID", each Text.Trim(_), type text},
+				            {"Channel", each Text.Proper(Text.Trim(_)), type text}
+				        }
+				    ),
+				
+				    // Deduplicate exact duplicate rows injected in raw CSV
+				    DeduplicatedRows = Table.Distinct(CleanedText)
+				in
+				    DeduplicatedRows
+
+	annotation PBI_ResultType = Text
+

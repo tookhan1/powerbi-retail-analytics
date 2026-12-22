@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RawDataFolder","fact_sales","dim_product","dim_store","dim_date","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_sales
+ref table dim_product
+ref table dim_store
+ref table dim_date
+ref table _Measures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,146 @@
+table dim_date
+	lineageTag: bcdc15e5-b933-433a-95ab-e2fba93de136
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 98375bab-f426-43bd-9b4a-eda01e9d8752
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b44be05-57f8-41fa-9cbd-35cd1e38e6eb
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: a5340679-f38b-49f7-baf6-1048fa6e4f37
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterSort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterSort
+		dataType: int64
+		formatString: 0
+		lineageTag: 5484c140-e5ed-4292-a957-81aaad74b1ff
+		summarizeBy: sum
+		sourceColumn: QuarterSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNo
+		dataType: int64
+		formatString: 0
+		lineageTag: 22f1fa48-360e-4ff1-9547-da5acb9ce7ba
+		summarizeBy: sum
+		sourceColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: c8cf1022-b5dd-44e0-bde4-9b5670ed513b
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNo
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		dataType: string
+		lineageTag: bd7f773a-ec4b-4bed-bfa3-c4bc23d3f6fb
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd8b1cc8-a153-401e-acbb-090a8f62b3df
+		summarizeBy: sum
+		sourceColumn: WeekNo
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWeekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5de182c4-20f8-42e5-a89f-1ef9987e7058
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		dataType: string
+		lineageTag: 2f0f837c-ae72-4e28-9e77-794e7ca27749
+		summarizeBy: none
+		sourceColumn: DayName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				// dim_date.pq
+				// Paste into Power BI Desktop > Power Query Editor > New Blank Query > Advanced Editor.
+				// Prerequisite: a Text Parameter named `RawDataFolder`: a web address (default: this repo's raw_data on GitHub)
+				// or a local folder (e.g., C:\projects\pbi-retail\raw_data).
+				
+				let
+				    // Read from GitHub when RawDataFolder is a web address, else from a local folder (trailing slash optional)
+				    IsWeb = Text.StartsWith(RawDataFolder, "http"),
+				    FileBytes = if IsWeb
+				        then Web.Contents(Text.TrimEnd(RawDataFolder, "/") & "/dim_date.csv")
+				        else File.Contents(Text.TrimEnd(RawDataFolder, "\") & "\dim_date.csv"),
+				    Source = Csv.Document(
+				        FileBytes,
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        PromotedHeaders,
+				        {
+				            {"Date", type date},
+				            {"Year", Int64.Type},
+				            {"Quarter", type text},
+				            {"QuarterSort", Int64.Type},
+				            {"MonthNo", Int64.Type},
+				            {"MonthName", type text},
+				            {"YearMonth", type text},
+				            {"WeekNo", Int64.Type},
+				            {"IsWeekend", type logical},
+				            {"DayName", type text}
+				        },
+				        "en-US"
+				    ),
+				
+				    SortedDates = Table.Sort(TypedColumns, {{"Date", Order.Ascending}}),
+				    DistinctDates = Table.Distinct(SortedDates, {"Date"})
+				in
+				    DistinctDates
+
+	annotation PBI_ResultType = Table
+

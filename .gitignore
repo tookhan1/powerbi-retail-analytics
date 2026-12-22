@@ -1,0 +1,16 @@
+# Power BI temporary, cache, and binary files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+*.pbit
+
+# Python environments and bytecode
+.venv/
+.env
+__pycache__/
+*.py[cod]
+
+# OS and Office temp files
+.DS_Store
+Thumbs.db
+~$*

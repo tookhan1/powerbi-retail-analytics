@@ -1,0 +1,214 @@
+table _Measures
+	lineageTag: 8a1b2c3d-4e5f-4a6b-9c7d-0e1f2a3b4c5d
+
+	measure 'Total Revenue' = SUM ( fact_sales[NetRevenue] )
+		formatString: $#,##0.00
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000001
+
+	measure 'Total Units' = SUM ( fact_sales[Units] )
+		formatString: #,##0
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000002
+
+	measure 'Total COGS' = SUM ( fact_sales[COGS] )
+		formatString: $#,##0.00
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000003
+
+	measure 'Total Gross Profit' = SUM ( fact_sales[GrossProfit] )
+		formatString: $#,##0.00
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000004
+
+	measure 'Gross Margin %' = DIVIDE ( [Total Gross Profit], [Total Revenue] )
+		formatString: 0.00%
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000005
+
+	measure 'Order Count' = DISTINCTCOUNT ( fact_sales[OrderID] )
+		formatString: #,##0
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000006
+
+	measure 'Average Order Value (AOV)' = DIVIDE ( [Total Revenue], [Order Count] )
+		formatString: $#,##0.00
+		displayFolder: 01 - Core KPIs
+		lineageTag: 11111111-1111-4111-8111-000000000007
+
+	measure 'Weighted Avg Unit Price' =
+			DIVIDE (
+			    SUMX ( fact_sales, fact_sales[Units] * fact_sales[UnitPrice] ),
+			    [Total Units]
+			)
+		formatString: $#,##0.00
+		displayFolder: 02 - Iterators & Lookup
+		lineageTag: 11111111-1111-4111-8111-000000000008
+
+	measure 'Avg Product Standard Cost' =
+			AVERAGEX (
+			    fact_sales,
+			    RELATED ( dim_product[StandardUnitCost] )
+			)
+		formatString: $#,##0.00
+		displayFolder: 02 - Iterators & Lookup
+		lineageTag: 11111111-1111-4111-8111-000000000009
+
+	measure 'Revenue PY' =
+			CALCULATE (
+			    [Total Revenue],
+			    SAMEPERIODLASTYEAR ( dim_date[Date] )
+			)
+		formatString: $#,##0.00
+		displayFolder: 03 - Time Intelligence
+		lineageTag: 11111111-1111-4111-8111-000000000010
+
+	measure 'Revenue YoY $' =
+			VAR _CurrentRevenue = [Total Revenue]
+			VAR _PriorRevenue = [Revenue PY]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_date[Year] )
+			            && NOT ISBLANK ( _PriorRevenue ),
+			        _CurrentRevenue - _PriorRevenue
+			    )
+		formatString: $#,##0.00
+		displayFolder: 03 - Time Intelligence
+		lineageTag: 11111111-1111-4111-8111-000000000011
+
+	measure 'Revenue YoY %' = DIVIDE ( [Revenue YoY $], [Revenue PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 - Time Intelligence
+		lineageTag: 11111111-1111-4111-8111-000000000012
+
+	measure 'Revenue 30D Moving Avg' =
+			VAR _MaxDate = MAX ( dim_date[Date] )
+			VAR _Window30D =
+			    DATESINPERIOD ( dim_date[Date], _MaxDate, -30, DAY )
+			RETURN
+			    CALCULATE (
+			        AVERAGEX (
+			            VALUES ( dim_date[Date] ),
+			            [Total Revenue]
+			        ),
+			        _Window30D
+			    )
+		formatString: $#,##0.00
+		displayFolder: 03 - Time Intelligence
+		lineageTag: 11111111-1111-4111-8111-000000000013
+
+	measure 'YTD Revenue' = TOTALYTD ( [Total Revenue], dim_date[Date] )
+		formatString: $#,##0.00
+		displayFolder: 03 - Time Intelligence
+		lineageTag: 11111111-1111-4111-8111-000000000014
+
+	measure 'Promo Revenue' =
+			CALCULATE (
+			    [Total Revenue],
+			    fact_sales[PromoFlag] = TRUE ()
+			)
+		formatString: $#,##0.00
+		displayFolder: 04 - Promo Diagnostics
+		lineageTag: 11111111-1111-4111-8111-000000000015
+
+	measure 'Non-Promo Revenue' =
+			CALCULATE (
+			    [Total Revenue],
+			    fact_sales[PromoFlag] = FALSE ()
+			)
+		formatString: $#,##0.00
+		displayFolder: 04 - Promo Diagnostics
+		lineageTag: 11111111-1111-4111-8111-000000000016
+
+	measure 'Promo Revenue Share %' = DIVIDE ( [Promo Revenue], [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: 04 - Promo Diagnostics
+		lineageTag: 11111111-1111-4111-8111-000000000017
+
+	measure 'Promo Avg Units per Order' =
+			CALCULATE (
+			    DIVIDE ( [Total Units], [Order Count] ),
+			    fact_sales[PromoFlag] = TRUE ()
+			)
+		formatString: 0.00
+		displayFolder: 04 - Promo Diagnostics
+		lineageTag: 11111111-1111-4111-8111-000000000018
+
+	measure 'Non-Promo Avg Units per Order' =
+			CALCULATE (
+			    DIVIDE ( [Total Units], [Order Count] ),
+			    fact_sales[PromoFlag] = FALSE ()
+			)
+		formatString: 0.00
+		displayFolder: 04 - Promo Diagnostics
+		lineageTag: 11111111-1111-4111-8111-000000000019
+
+	measure 'Promo Unit Lift %' =
+			DIVIDE (
+			    [Promo Avg Units per Order] - [Non-Promo Avg Units per Order],
+			    [Non-Promo Avg Units per Order]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 04 - Promo Diagnostics
+		lineageTag: 11111111-1111-4111-8111-000000000020
+
+	measure 'Reconciliation Delta' =
+			VAR _ExpectedNetRevenue = 195895.61
+			VAR _LoadedNetRevenue =
+			    CALCULATE (
+			        [Total Revenue],
+			        ALL ( fact_sales )
+			    )
+			RETURN
+			    _LoadedNetRevenue - _ExpectedNetRevenue
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 05 - Audit & Reconciliation
+		lineageTag: 11111111-1111-4111-8111-000000000021
+
+	measure 'Reconciliation Delta (Gross Profit)' =
+			VAR _ExpectedGrossProfit = 109888.92
+			VAR _LoadedGrossProfit =
+			    CALCULATE (
+			        [Total Gross Profit],
+			        ALL ( fact_sales )
+			    )
+			RETURN
+			    _LoadedGrossProfit - _ExpectedGrossProfit
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 05 - Audit & Reconciliation
+		lineageTag: 11111111-1111-4111-8111-000000000022
+
+	measure 'Reconciliation Delta (Rows)' =
+			VAR _ExpectedRows = 10180
+			VAR _LoadedRows =
+			    CALCULATE (
+			        COUNTROWS ( fact_sales ),
+			        ALL ( fact_sales )
+			    )
+			RETURN
+			    _LoadedRows - _ExpectedRows
+		formatString: #,##0;(#,##0);0
+		displayFolder: 05 - Audit & Reconciliation
+		lineageTag: 11111111-1111-4111-8111-000000000023
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 11111111-1111-4111-8111-000000000099
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column1 = nullable text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

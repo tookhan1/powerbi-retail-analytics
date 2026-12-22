@@ -1,0 +1,25 @@
+ProductID,UPC_12,ProductName,Category,SubCategory,Brand,StandardUnitCost
+P001,001234567890,Sparkling Citrus Water 12pk,Beverages  ,Sparkling Water,NorthStream,4.10
+P002,001234567891,Cold Brew Coffee Concentrate 32oz,Beverages,Coffee & Tea,RoastCraft,5.25
+P003,002910482711,Organic Green Tea 20ct,Beverages,Coffee & Tea,LeafHaven,2.15
+P004,003847192044,Pressed Apple Juice 64oz,Beverages,Juice,OrchardVale,2.80
+P005,014729384751,Electrolyte Hydration Mix 10ct,Beverages,Functional Drinks ,NorthStream,6.40
+P006,005839201948,Ginger Kombucha 4pk,Beverages,Functional Drinks,FermentCo,4.85
+P007,006192837465,Sea Salt Kettle Chips 8oz,Snacks,Chips & Crisps,CrispMill,1.75
+P008,007283940122,Roasted Almonds Unsalted 16oz,Snacks,Nuts & Seeds,TrailPeak,4.90
+P009,028374659102,Dark Chocolate Granola Bars 6ct,Snacks  ,Bars,TrailPeak,2.40
+P010,009182736455,Aged Cheddar Popcorn 6oz,Snacks,Popcorn,CrispMill,1.65
+P011,001928374611,Spiced Chickpea Puffs 5oz,Snacks,Better-For-You,PulseBite,1.95
+P012,034829104756,Maple Pretzel Twists 12oz,Snacks,Pretzels,HearthBake,2.10
+P013,004728193045,Botanical Hand Soap 12oz,Personal Care,Bath & Body,PureRoot,2.60
+P014,005619283740,Daily Mineral Sunscreen SPF 50,Personal Care,Skin Care,SunShield,6.80
+P015,049281736450,Peppermint Lip Balm 3pk,Personal Care,Lip Care,PureRoot,2.20
+P016,006728193401,Gentle Oat Shampoo 16oz,Personal Care  ,Hair Care,Botaniq,4.30
+P017,007819203412,Bamboo Toothbrush 4pk,Personal Care,Oral Care,BrightSmile,3.10
+P018,058392019283,Sensitive Deodorant Stick,Personal Care,Deodorant,PureRoot,3.45
+P019,008192837461,Plant-Based Dish Liquid 24oz,Household,Kitchen Care,CleanNest,2.05
+P020,009283746519,Concentrated Laundry Detergent 64oz,Household,Laundry ,CleanNest,6.50
+P021,061928374652,Recycled Paper Towels 6-Roll,Household  ,Paper Goods,EcoFiber,5.80
+P022,001122334455,Compostable Trash Bags 30ct,Household,Waste & Storage,EcoFiber,4.40
+P023,002233445566,Lavender Surface Cleaner 28oz,Household,Surface Care,CleanNest,2.30
+P024,073344556677,Unscented Dryer Sheets 120ct,Household,Laundry,EcoFiber,2.95
