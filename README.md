@@ -131,3 +131,7 @@ Then check the footer badge reads **$0.00**, and compare the year and channel su
 ## Tech stack
 
 Power BI Desktop · Power Query (M) · DAX · TMDL · PBIR / PBIP · Python (data generation) · Node.js (report generation) · Git
+
+## License
+
+[MIT](LICENSE). You are welcome to use it, change it and share it.
